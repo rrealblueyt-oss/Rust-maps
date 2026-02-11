@@ -1,0 +1,66 @@
+local RustMode = {}
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local player = Players.LocalPlayer
+
+local function rustify(obj)
+    if obj:IsA("BasePart") then
+        local name = string.lower(obj.Name)
+        local material = tostring(obj.Material)
+
+        if material:find("Wood")
+        or material:find("wood")
+        or name:find("wood")
+        or name:find("plank")
+        or name:find("floor")
+        or name:find("wall")
+        or name:find("door")
+        or name:find("board") then
+
+            obj.Material = Enum.Material.CorrodedMetal
+            obj.Color = Color3.fromRGB(120, 70, 40)
+            obj.Reflectance = 0
+            obj.CastShadow = true
+
+            if not obj:FindFirstChild("RustTexture") then
+                local tex = Instance.new("Texture")
+                tex.Name = "RustTexture"
+                tex.Texture = "rbxassetid://7345466824"
+                tex.StudsPerTileU = 6
+                tex.StudsPerTileV = 6
+                tex.Face = Enum.NormalId.Top
+                tex.Parent = obj
+            end
+        end
+    end
+end
+
+function RustMode.Start()
+
+    task.spawn(function()
+        pcall(function()
+            require(player.PlayerGui.MainUI.Initiator.Main_Game)
+                .caption("rust by RealblueYT", true)
+        end)
+    end)
+
+    for _, v in ipairs(workspace:GetDescendants()) do
+        rustify(v)
+    end
+
+    workspace.DescendantAdded:Connect(function(v)
+        task.wait(0.05)
+        rustify(v)
+    end)
+
+    Lighting.FogEnd = 80
+    Lighting.FogStart = 10
+    Lighting.Brightness = 1.5
+    Lighting.ColorShift_Top = Color3.fromRGB(120, 80, 50)
+    Lighting.ColorShift_Bottom = Color3.fromRGB(60, 40, 20)
+    Lighting.Ambient = Color3.fromRGB(80, 50, 30)
+    Lighting.OutdoorAmbient = Color3.fromRGB(60, 40, 20)
+end
+
+return RustMode
